@@ -1,0 +1,14 @@
+# Runtime dependencies for the OpenModelica Simulation Launcher.
+#
+# Install with:
+#     pip install -r requirements.txt
+
+# GUI toolkit (mandated by the screening task).
+PyQt6>=6.6,<7.0
+
+# Plotting of simulation results.
+pyqtgraph>=0.13
+numpy>=1.24
+
+# Reading OpenModelica's binary .mat result files.
+scipy>=1.11

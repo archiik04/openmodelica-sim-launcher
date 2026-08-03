@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------------------------------------------------------------------------
+# OpenModelica build intermediates
+#
+# OMEdit leaves a large amount of generated C source and object code next to
+# the executable. None of it is needed to *run* the simulation, so it stays
+# out of the repository.
+# ---------------------------------------------------------------------------
+*.o
+*.obj
+*.makefile
+*_records.c
+*_functions.c
+*_functions.h
+*_literals.h
+*_model.h
+*_[0-9][0-9]*.c
+*.libs
+*.log
+
+# Simulation output produced at runtime by the launcher
+*_res.mat
+*_res.csv
+*.pyc
+
+# ---------------------------------------------------------------------------
+# REQUIRED DELIVERABLE -- do not ignore.
+#
+# The screening task explicitly asks for the compiled model executable and its
+# dependent libraries to be committed. The rules above (*.o, *.log, ...) would
+# otherwise strip parts of it, so everything under model/ is force-included.
+#
+# After adding artefacts, ALWAYS verify with:  git status --short model/
+# ---------------------------------------------------------------------------
+!model/
+!model/**
