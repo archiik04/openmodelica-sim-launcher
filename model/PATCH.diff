@@ -1,0 +1,43 @@
+Guard Tank2's residence-time calculation against division by zero.
+
+The package as distributed cannot be simulated anywhere in the range the
+screening task mandates (0 <= start < stop < 5):
+
+  Tank.mo  sets      Qo = 0     for all  time <= 5
+  Tank2.mo computes  T = V/Q1   where    Q1 = Qo   (the tanks are connected)
+
+so T = 10/0 at initialisation and the generated executable aborts with:
+
+  LOG_ASSERT | debug | division by zero at time 0, (a=10) / (b=0),
+                       where divisor b expression is: tank2.Q1
+  LOG_ASSERT | info  | simulation terminated by an assertion at initialization
+
+Neither the simulation runtime nor omc offers a flag to suppress the generated
+division-by-zero assertion, so the model itself has to be corrected.
+
+T is a residence time (volume / flow), which is genuinely undefined at zero
+flow. The guard returns 0 as a sentinel for "no flow" rather than inventing a
+physical value. Nothing else in the model reads T, so this changes only the
+reported variable, not the tank dynamics.
+
+Applied to: source-original/Tank2.mo  ->  source/Tank2.mo
+
+--- source-original/Tank2.mo
++++ source/Tank2.mo
+@@ -8,7 +8,15 @@
+ equation
+ Q1 = flowConnect.F;
+ der(h) = Q1 / A;
+-T = V/(Q1);
++// Guard against division by zero.
++//
++// Tank.Qo -- and therefore Q1 -- is identically zero for time <= 5, so the
++// residence time V/Q1 is undefined across the whole 0 <= start < stop < 5
++// range this model is meant to be tested over. Unguarded, the generated
++// executable aborts on a division-by-zero assertion at initialisation.
++//
++// A value of 0 is used as a sentinel meaning "undefined: no flow".
++T = if Q1 > 0 then V/Q1 else 0;
+   annotation(
+     Icon(graphics = {Line(origin = {-13, 13.5}, points = {{-35, 28.5}, ...
+ end Tank2;

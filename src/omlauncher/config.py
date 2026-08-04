@@ -39,11 +39,24 @@ DEFAULT_STOP_TIME: Final[int] = 3
 # ---------------------------------------------------------------------------
 # OpenModelica simulation flags
 #
-# Confirmed against `<model>.exe -help` for the bundled build; see
-# model/README.md for the exact version these were verified against.
+# Verified empirically against the bundled OpenModelica 1.27.0 build.
+#
+# Note that -override does NOT work for the time range. It sets *model
+# variables*, and startTime/stopTime are simulation settings rather than
+# variables, so the runtime rejects them:
+#
+#     warning | override variable name not found in model: startTime
+#
+# The direct flags below are what OMEdit itself passes.
 # ---------------------------------------------------------------------------
-OVERRIDE_FLAG: Final[str] = "-override"
+START_TIME_FLAG: Final[str] = "-startTime"
+STOP_TIME_FLAG: Final[str] = "-stopTime"
+STEP_SIZE_FLAG: Final[str] = "-stepSize"
 RESULT_FILE_FLAG: Final[str] = "-r"
+
+# Overriding the time range without also setting a step size makes the runtime
+# recalculate one and emit a warning. Passing it explicitly keeps the log clean.
+DEFAULT_STEP_SIZE: Final[float] = 0.002
 
 # ---------------------------------------------------------------------------
 # QSettings keys (used to remember the user's last selection)

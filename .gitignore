@@ -68,3 +68,9 @@ Desktop.ini
 # ---------------------------------------------------------------------------
 !model/
 !model/**
+
+# ...with the exception of simulation output, which is regenerated on every
+# run. These rules come after the negation above, so they win.
+model/*_res.mat
+model/*_res.csv
+model/*.log

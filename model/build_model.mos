@@ -1,0 +1,12 @@
+// Rebuild the TwoConnectedTanks simulation executable from source.
+//
+// Run from this directory (model/) with OpenModelica's omc on PATH:
+//
+//     omc build_model.mos
+//
+// Output (the executable, _init.xml, _info.json and _JacA.bin) lands in this
+// directory, replacing the committed artefacts. The DLLs are unaffected --
+// re-run tools/collect_model_artifacts.py if the OpenModelica version changes.
+
+loadFile("source/package.mo");                      getErrorString();
+buildModel(NonInteractingTanks.TwoConnectedTanks);  getErrorString();

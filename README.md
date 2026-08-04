@@ -38,6 +38,11 @@ simulation's output stream into the window as it executes.
 
 - Python 3.9 or newer (developed against 3.11)
 - Windows 10/11 or Linux
+
+The task specifies "Python 3.6+". This project requires 3.9+ because current
+PyQt6 wheels do not support 3.6–3.8 — PyQt6 6.11 ships as `cp310-abi3`, and
+even older 6.x releases dropped 3.6. Requiring 3.9 is the closest you can get
+to the stated minimum while still using PyQt6 as mandated.
 - The bundled model executable in [`model/`](model/) — or any other
   OpenModelica-generated simulation binary
 
@@ -73,7 +78,8 @@ pip install -r requirements.txt
 python run.py
 ```
 
-1. **Application to launch** — browse to `model/TwoConnectedTanks.exe`.
+1. **Application to launch** — browse to
+   `model/NonInteractingTanks.TwoConnectedTanks.exe`.
 2. **Start time** — an integer, `0` or greater.
 3. **Stop time** — an integer, greater than the start time and less than `5`.
 4. Press **Run Simulation**.
@@ -81,8 +87,14 @@ python run.py
 The application invokes the executable as:
 
 ```bash
-TwoConnectedTanks.exe -override=startTime=<start>,stopTime=<stop>
+NonInteractingTanks.TwoConnectedTanks.exe -startTime=<start> -stopTime=<stop> -stepSize=0.002
 ```
+
+Note that `-override` — which the task's hint links to — does *not* work for
+the time range. It sets model *variables*, whereas `startTime` and `stopTime`
+are simulation settings; OpenModelica 1.27.0 rejects them with `override
+variable name not found in model`. The direct flags above are what OMEdit
+itself passes. See [`model/README.md`](model/README.md) for the evidence.
 
 ## How it works
 
@@ -93,15 +105,31 @@ event loop instead, which is what makes live output streaming and mid-run
 cancellation possible.
 
 The working directory of the child process is set to the folder containing the
-executable, because OpenModelica binaries read their default parameters from a
-`<model>_init.xml` file resolved relative to the current directory.
+executable. OpenModelica binaries resolve several required files relative to
+the current directory — `<model>_init.xml` for default parameters and
+`<model>_JacA.bin` for the Jacobian sparsity pattern — and abort if either is
+missing.
+
+**A note on the supplied model:** the package as distributed divides by zero
+across the whole `0 ≤ start < stop < 5` range and cannot be simulated at all.
+One line was changed to guard it. The defect, the fix, and the untouched
+original are all documented in [`model/README.md`](model/README.md).
 
 ## Project structure
 
 ```
 openmodelica-sim-launcher/
 ├── run.py                      Entry point for running from a clone
-├── model/                      Compiled model + runtime libraries
+├── model/                      Compiled simulation, self-contained
+│   ├── *.exe, *_init.xml,      The simulation and the data files it
+│   │   *_info.json, *_JacA.bin   requires at startup
+│   ├── *.dll                   20 runtime libraries (~82 MB)
+│   ├── source/                 Modelica package that was compiled
+│   ├── source-original/        The package exactly as distributed
+│   ├── PATCH.diff              The one change made, with rationale
+│   └── build_model.mos         Rebuild script for omc
+├── tools/
+│   └── collect_model_artifacts.py   Re-derives the DLL set via ldd
 ├── src/omlauncher/
 │   ├── config.py               All constants in one place
 │   ├── app.py                  QApplication bootstrap
